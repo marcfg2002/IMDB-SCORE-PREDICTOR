@@ -35,7 +35,8 @@ html, body, .stApp, button, input, textarea, [class*="css"] {{ font-family: 'Int
 [data-testid="stHeader"] {{ background: transparent; }}
 .block-container {{ padding-top: 2rem; max-width: 1200px; }}
 h1, h2, h3, h4, p, label, span, li {{ color: #e9eaee; }}
-[data-testid="stCaptionContainer"] p {{ color: #9aa0ab !important; }}
+[data-testid="stCaptionContainer"] {{ opacity: 1; }}
+[data-testid="stCaptionContainer"] p {{ color: #a9afba !important; }}
 .hero {{ display: flex; align-items: center; gap: 22px; margin-bottom: 18px; }}
 .logo {{ background: {AMARILLO}; color: #000; font-weight: 900; font-size: 1.6rem; letter-spacing: -.04em;
         padding: 12px 14px; border-radius: 12px; line-height: 1; }}
@@ -55,7 +56,7 @@ h1, h2, h3, h4, p, label, span, li {{ color: #e9eaee; }}
 .mrow .tr {{ height: 10px; background: #262a33; border-radius: 99px; overflow: hidden; }}
 .mrow .tr i {{ display: block; height: 100%; border-radius: 99px; }}
 .mrow b {{ text-align: right; }}
-.kpis {{ display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }}
+.kpis {{ margin-bottom: 12px; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }}
 .kpi {{ background: #16181d; border: 1px solid #262a33; border-radius: 14px; padding: 14px 16px; }}
 .kpi .v {{ font-size: 1.6rem; font-weight: 800; color: {AMARILLO}; }}
 .kpi .l {{ color: #9aa0ab; font-size: .82rem; }}

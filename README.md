@@ -2,6 +2,8 @@
 
 Aplicación educativa con **Árbol de Decisión**, **Random Forest**, una **red neuronal MLP** y un **sistema experto de reglas**. Usa el dataset tabular Mflix del archivo `archive (1).zip` para estimar la nota IMDb de una película a partir de sus metadatos.
 
+![Aplicación: nota estimada, comparación de modelos y votos del bosque](docs/app.png)
+
 ## Qué predice
 
 - **Objetivo:** `imdb.rating`, una variable numérica de 0 a 10; por eso se entrena como un problema de regresión.

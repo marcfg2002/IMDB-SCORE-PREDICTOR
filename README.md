@@ -4,6 +4,8 @@ Aplicación educativa con **Árbol de Decisión**, **Random Forest**, una **red 
 
 ![Aplicación: nota estimada, comparación de modelos y votos del bosque](docs/app.png)
 
+> **Origen:** partí de la base del profesor, un detector de números escritos a mano con árbol de decisión y Random Forest, y la convertí en un predictor de notas de cine, con otros datos, otro entrenamiento y otra app. Añadí la red neuronal, el sistema experto, la prueba con películas de pocos votos y los tests.
+
 ## Qué predice
 
 - **Objetivo:** `imdb.rating`, una variable numérica de 0 a 10; por eso se entrena como un problema de regresión.

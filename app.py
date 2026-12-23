@@ -72,7 +72,12 @@ h1, h2, h3, h4, p, label, span, li {{ color: #e9eaee; }}
 """, unsafe_allow_html=True)
 
 
-@st.cache_resource
+def miles(numero: float) -> str:
+    """Formatea un entero con puntos de millar: 20563 → 20.563."""
+    return f"{numero:,.0f}".replace(",", ".")
+
+
+@st.cache_resource(show_spinner="Cargando modelos…")
 def load_artifact(model_path: Path) -> dict[str, Any]:
     artifact = joblib.load(model_path)
     if not isinstance(artifact, dict) or artifact.get("artifact_version") not in (2, 3):
@@ -85,6 +90,9 @@ def load_artifact(model_path: Path) -> dict[str, Any]:
     missing_keys = required_keys.difference(artifact)
     if missing_keys:
         raise KeyError(f"Faltan claves requeridas en el modelo: {sorted(missing_keys)}")
+    # La app predice una sola película cada vez: repartir 160 árboles entre hilos
+    # cuesta más que recorrerlos seguidos.
+    artifact["random_forest"].named_steps["regressor"].set_params(n_jobs=1)
     return artifact
 
 
@@ -119,13 +127,6 @@ def color_nota(nota: float) -> tuple[str, str]:
     return "#3d1f1f", "#ff8a80"
 
 
-st.markdown("""
-<div class="hero"><div class="logo">🎬</div>
-<div><h1>¿Qué nota tendrá en IMDb?</h1>
-<p>Tres modelos de machine learning entrenados con 20.563 películas de Mflix estiman la nota a partir de sus datos.</p></div></div>
-<div class="strip"></div>
-""", unsafe_allow_html=True)
-
 if not MODEL_PATH.is_file():
     st.error(
         "No se encontró `modelo.joblib`. Entrénalo con "
@@ -135,13 +136,22 @@ if not MODEL_PATH.is_file():
 
 try:
     artifact = load_artifact(MODEL_PATH)
-except (FileNotFoundError, KeyError, ValueError) as error:
+except Exception as error:  # un joblib de otra versión de scikit-learn puede fallar de muchas formas
     st.error(f"No se pudo cargar el modelo: {error}")
+    st.info("Comprueba que tienes las versiones de `requirements.txt` o vuelve a entrenar con `python train.py`.")
     st.stop()
 
 metadata = artifact["metadata"]
 metrics = metadata["metrics"]
 tiene_red = "neural_network" in artifact
+
+st.markdown(f"""
+<div class="hero"><div class="logo">🎬</div>
+<div><h1>¿Qué nota tendrá en IMDb?</h1>
+<p>{"Tres" if tiene_red else "Dos"} modelos de machine learning, creados con {miles(metadata["row_count"])} películas de Mflix,
+estiman la nota a partir de sus datos.</p></div></div>
+<div class="strip"></div>
+""", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ datos de la película
 with st.sidebar:
@@ -191,8 +201,8 @@ with izq:
       <div class="score"><span class="star">★</span><span class="n">{chosen_prediction:.1f}<small> / 10</small></span></div>
       <span class="verdict" style="background:{fondo};color:{texto}">{html.escape(expert_result['recommendation'])}</span>
       <p style="color:#9aa0ab;font-size:.9rem;margin:14px 0 0">{html.escape(genre)} · {year} · {runtime} min ·
-      {imdb_votes:,} votos · {award_wins} premios · {award_nominations} nominaciones</p>
-    </div>""".replace(",", "."), unsafe_allow_html=True)
+      {miles(imdb_votes)} votos · {award_wins} premios · {award_nominations} nominaciones</p>
+    </div>""", unsafe_allow_html=True)
 with der:
     filas = "".join(
         f'<div class="mrow"><span>{m}</span><span class="tr"><i style="width:{p * 10:.1f}%;background:{COLOR_MODELO[m]}"></i></span><b>{p:.2f}</b></div>'
@@ -241,14 +251,16 @@ kpis = [
 ]
 st.markdown('<div class="kpis">' + "".join(f'<div class="kpi"><div class="v">{v}</div><div class="l">{l}</div></div>' for v, l in kpis) + "</div>",
             unsafe_allow_html=True)
-st.caption(f"Medido con {metrics['test_rows']:,} películas que los modelos no vieron al entrenar. "
-           "MAE = error medio en puntos de nota (más bajo es mejor).".replace(",", "."))
+referencia = metrics.get("baseline_mae")
+st.caption(f"Medido con {miles(metrics['test_rows'])} películas que los modelos no vieron al entrenar. "
+           "MAE = error medio en puntos de nota (más bajo es mejor)."
+           + (f" Responder siempre la nota media daría un MAE de {referencia:.2f}." if referencia is not None else ""))
 
 if tiene_red:
     with st.expander("Prueba de robustez: películas con pocos votos"):
         low = metrics["neural_network_low_votes_mae"]
         st.markdown(
-            f"Las películas con **≤ {metrics['low_votes_threshold']:,.0f} votos** (cuartil inferior del entrenamiento) "
+            f"Las películas con **≤ {miles(metrics['low_votes_threshold'])} votos** (cuartil inferior del entrenamiento) "
             f"son el caso difícil. En las **{metrics['low_votes_test_rows']}** de prueba, la red neuronal tiene un MAE de "
             f"**{'sin casos' if low is None else f'{low:.2f}'}**, frente a **{metrics['neural_network_mae']:.2f}** en general.")
 
@@ -274,6 +286,7 @@ with st.expander("📊 Métricas completas y procedencia"):
             "películas utilizadas": metadata["row_count"],
             "filas incompletas omitidas": metadata["skipped_missing"],
             "series omitidas": metadata["skipped_non_movies"],
+            "MAE de referencia (nota media)": metrics.get("baseline_mae"),
             "MAE Árbol": metrics["decision_tree_mae"],
             "R² Árbol": metrics["decision_tree_r2"],
             "MAE Random Forest": metrics["random_forest_mae"],

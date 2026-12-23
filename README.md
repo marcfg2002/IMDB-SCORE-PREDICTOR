@@ -22,7 +22,23 @@ Su arquitectura se presenta como **hechos** (nota estimada y datos de premios), 
 
 La estimación es exploratoria y presupone que los votos y premios ya se conocen; no está diseñada para predecir películas futuras sin esos datos.
 
+## Resultados
+
+Medidos con las 4.113 películas de prueba (el 20 % de 20.563) del `modelo.joblib` incluido:
+
+| Modelo | MAE | R² |
+|---|---|---|
+| **Random Forest** | **0,552** | **0,403** |
+| Red neuronal MLP | 0,575 | 0,339 |
+| Árbol de Decisión | 0,597 | 0,318 |
+
+El bosque se equivoca de media en poco más de medio punto de nota y su R² OOB es 0,428. Los metadatos explican
+alrededor del 40 % de la variación de las notas; el resto depende de cosas que el dataset no recoge.
+
 ## Instalación (Windows PowerShell)
+
+Requiere Python 3.11 o posterior.
+
 
 ```powershell
 cd "C:\ruta\al\proyecto"
@@ -45,7 +61,7 @@ Por defecto se lee `mflix.movies.csv`. Para usar el CSV alternativo de película
 python train.py --dataset-zip "C:\ruta\archive (1).zip" --csv-name "mflix.embedded_movies.csv"
 ```
 
-El entrenamiento crea o actualiza `modelo.joblib` en la raíz del proyecto e imprime MAE y R² para los tres modelos, además del MAE del caso de pocos votos y el OOB R² del bosque. La aplicación también carga artefactos de la versión anterior; para usar la red neuronal, vuelve a entrenar el modelo.
+El entrenamiento crea o actualiza `modelo.joblib` en la raíz del proyecto e imprime MAE y R² para los tres modelos, el MAE de responder siempre la nota media (como referencia), además del MAE del caso de pocos votos y el OOB R² del bosque. La aplicación también carga artefactos de la versión anterior; para usar la red neuronal, vuelve a entrenar el modelo.
 
 ## Ejecución
 
@@ -55,6 +71,14 @@ python -m streamlit run app.py
 
 La aplicación permite introducir los metadatos de una película, comparar las estimaciones de los tres modelos, inspeccionar la media y dispersión de las predicciones de los árboles y ver las reglas expertas activadas. También muestra la métrica del caso especial con pocos votos.
 
+## Tests
+
+```powershell
+python -m unittest discover tests
+```
+
+Comprueban la lectura del dataset, el entrenamiento completo con un ZIP de ejemplo, el sistema experto y que la aplicación arranca y reacciona a los controles.
+
 ## Estructura
 
 ```text
@@ -62,6 +86,7 @@ app.py             Interfaz Streamlit y comparación de predicciones
 train.py           Lectura de Mflix, entrenamiento y evaluación
 expert_system.py   Base de reglas IF/THEN del sistema experto
 modelo.joblib      Artefacto generado por train.py
+tests/             Tests automáticos
 requirements.txt   Dependencias
 ```
 

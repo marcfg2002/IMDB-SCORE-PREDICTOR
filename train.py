@@ -279,7 +279,10 @@ def main() -> None:
     low_votes_mae, low_votes_test_rows = evaluate_low_votes(
         neural_network, X_test, y_test, low_votes_threshold
     )
+    # Referencia: error de responder siempre la nota media del entrenamiento.
+    baseline_predictions = np.full(len(y_test), float(np.mean(y_train)))
     metrics = {
+        "baseline_mae": float(mean_absolute_error(y_test, baseline_predictions)),
         "decision_tree_mae": float(mean_absolute_error(y_test, dt_predictions)),
         "decision_tree_r2": float(r2_score(y_test, dt_predictions)),
         "random_forest_mae": float(mean_absolute_error(y_test, rf_predictions)),
@@ -297,6 +300,7 @@ def main() -> None:
     metadata["metrics"] = metrics
 
     print("[5/6] Rendimiento en el conjunto de prueba:")
+    print(f"  Referencia (nota media) - MAE: {metrics['baseline_mae']:.3f}")
     print(f"  Árbol - MAE: {metrics['decision_tree_mae']:.3f} | R²: {metrics['decision_tree_r2']:.3f}")
     print(f"  Bosque - MAE: {metrics['random_forest_mae']:.3f} | R²: {metrics['random_forest_r2']:.3f}")
     print(f"  Red neuronal - MAE: {metrics['neural_network_mae']:.3f} | R²: {metrics['neural_network_r2']:.3f}")

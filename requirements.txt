@@ -1,5 +1,6 @@
 streamlit>=1.50.0
-scikit-learn>=1.5.0
+# modelo.joblib se guardó con esta versión: si la cambias, vuelve a entrenar
+scikit-learn==1.9.1
 numpy>=1.26.0
 joblib>=1.4.0
 pandas>=2.0
